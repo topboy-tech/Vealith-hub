@@ -1,44 +1,339 @@
-@import "tailwindcss";
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ======================================================
+   VEALITH HUB DESIGN SYSTEM v1
+====================================================== */
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+
+  /* Backgrounds */
+
+  --background: #f5f3ec;
+  --background-soft: #efebdf;
+  --surface: #ffffff;
+
+  /* Text */
+
+  --foreground: #16201b;
+  --foreground-soft: #5b5a4e;
+
+  /* Brand */
+
+  --primary: #9c8248;
+  --primary-hover: #b89a59;
+
+  /* Dark */
+
+  --dark: #172420;
+  --dark-soft: #1e3029;
+
+  /* Borders */
+
+  --border: #dad4c4;
+  --border-light: rgba(0,0,0,.06);
+
+  /* Success */
+
+  --success: #1f9d62;
+
+  /* Warning */
+
+  --warning: #d89b28;
+
+  /* Error */
+
+  --danger: #d64545;
+
+  /* Radius */
+
+  --radius-sm:12px;
+  --radius-md:18px;
+  --radius-lg:24px;
+  --radius-xl:34px;
+
+  /* Shadows */
+
+  --shadow-soft:
+      0 15px 35px rgba(0,0,0,.05);
+
+  --shadow-medium:
+      0 20px 50px rgba(0,0,0,.08);
+
+  --shadow-large:
+      0 30px 70px rgba(0,0,0,.12);
+
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+/* ======================================================
+   DARK MODE
+====================================================== */
+
+.dark{
+
+  --background:#172420;
+
+  --background-soft:#1E3029;
+
+  --surface:#23352e;
+
+  --foreground:#f5f3ec;
+
+  --foreground-soft:rgba(245,243,236,.72);
+
+  --border:rgba(245,243,236,.10);
+
+  --border-light:rgba(245,243,236,.06);
+
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* ======================================================
+   BASE
+====================================================== */
+
+html{
+
+scroll-behavior:smooth;
+
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
-}
-/* Opportunity OS scrollbar */
+body{
 
-::-webkit-scrollbar {
-  width: 8px;
-}
+background:var(--background);
 
-::-webkit-scrollbar-track {
-  background: transparent;
-}
+color:var(--foreground);
 
-::-webkit-scrollbar-thumb {
-  background: #3f3f46;
-  border-radius: 999px;
+font-family:var(--font-body),sans-serif;
+
+min-height:100vh;
+
+overflow-x:hidden;
+
+transition:
+background .35s ease,
+color .35s ease;
+
 }
 
-::-webkit-scrollbar-thumb:hover {
-  background: #3b82f6;
+/* ======================================================
+   TYPOGRAPHY
+====================================================== */
+
+h1,
+h2,
+h3,
+h4,
+h5{
+
+font-weight:600;
+
+letter-spacing:-.03em;
+
+color:var(--foreground);
+
+}
+
+p{
+
+color:var(--foreground-soft);
+
+line-height:1.7;
+
+}
+
+/* ======================================================
+   LINKS
+====================================================== */
+
+a{
+
+transition:.25s;
+
+}
+
+a:hover{
+
+color:var(--primary);
+
+}
+
+/* ======================================================
+   BUTTONS
+====================================================== */
+
+button{
+
+transition:.25s;
+
+}
+
+button:hover{
+
+transform:translateY(-2px);
+
+}
+
+/* ======================================================
+   INPUTS
+====================================================== */
+
+input,
+textarea,
+select{
+
+transition:.25s;
+
+}
+
+input:focus,
+textarea:focus,
+select:focus{
+
+outline:none;
+
+border-color:var(--primary);
+
+box-shadow:0 0 0 3px rgba(156,130,72,.15);
+
+}
+
+/* ======================================================
+   CARDS
+====================================================== */
+
+.vealith-card{
+
+background:var(--surface);
+
+border:1px solid var(--border);
+
+border-radius:var(--radius-lg);
+
+box-shadow:var(--shadow-soft);
+
+transition:.3s;
+
+}
+
+.vealith-card:hover{
+
+transform:translateY(-4px);
+
+box-shadow:var(--shadow-medium);
+
+}
+
+/* ======================================================
+   GLASS
+====================================================== */
+
+.glass{
+
+backdrop-filter:blur(16px);
+
+background:rgba(255,255,255,.55);
+
+border:1px solid rgba(255,255,255,.30);
+
+}
+
+.dark .glass{
+
+background:rgba(30,48,41,.60);
+
+}
+
+/* ======================================================
+   SCROLLBAR
+====================================================== */
+
+::-webkit-scrollbar{
+
+width:10px;
+
+}
+
+::-webkit-scrollbar-track{
+
+background:transparent;
+
+}
+
+::-webkit-scrollbar-thumb{
+
+background:var(--primary);
+
+border-radius:999px;
+
+}
+
+::-webkit-scrollbar-thumb:hover{
+
+background:var(--primary-hover);
+
+}
+
+/* ======================================================
+   SELECTION
+====================================================== */
+
+::selection{
+
+background:var(--primary);
+
+color:white;
+
+}
+
+/* ======================================================
+   ANIMATIONS
+====================================================== */
+
+.fade-up{
+
+animation:fadeUp .55s ease;
+
+}
+
+@keyframes fadeUp{
+
+from{
+
+opacity:0;
+
+transform:translateY(24px);
+
+}
+
+to{
+
+opacity:1;
+
+transform:none;
+
+}
+
+}
+
+.fade{
+
+animation:fade .45s ease;
+
+}
+
+@keyframes fade{
+
+from{
+
+opacity:0;
+
+}
+
+to{
+
+opacity:1;
+
+}
+
 }
