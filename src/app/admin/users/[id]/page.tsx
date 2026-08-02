@@ -1,12 +1,14 @@
-export default function UserPage({
+export default async function UserPage({
   params,
 }: {
-  params: { id: string };
+  params: Promise<{ id: string }>;
 }) {
+  const { id } = await params;
+
   return (
     <div>
       <h1>User ID</h1>
-      <p>{params.id}</p>
+      <p>{id}</p>
     </div>
   );
 }
