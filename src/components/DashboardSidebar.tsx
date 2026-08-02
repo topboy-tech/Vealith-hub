@@ -17,6 +17,8 @@ import {
 } from 'lucide-react';
 
 import { useAuth } from '@/context/AuthContext';
+import { doc, updateDoc } from "firebase/firestore";
+import { db } from "@/lib/firebase";
 
 export default function DashboardSidebar({
   profile,
@@ -25,7 +27,120 @@ export default function DashboardSidebar({
 }) {
   const pathname = usePathname();
 
-  const { user } = useAuth();
+ const { user, role } = useAuth();
+
+ const workspace = profile?.workspace || "buyer";
+
+ const switchWorkspace = async (
+  newWorkspace: "buyer" | "seller"
+) => {
+  if (!user) return;
+
+  try {
+    await updateDoc(
+      doc(db, "users", user.uid),
+      {
+        workspace: newWorkspace,
+      }
+    );
+
+    window.location.reload();
+
+  } catch (error) {
+    console.error(error);
+  }
+};
+
+const buyerMenu = [
+  {
+    href: "/dashboard",
+    label: "Life Dashboard",
+    icon: <Target size={18} strokeWidth={1.75}/>
+  },
+  {
+    href: "/profile",
+    label: "My Profile",
+    icon: <User size={18} strokeWidth={1.75}/>
+  },
+  {
+    href: "/goals",
+    label: "Goals & Progress",
+    icon: <Award size={18} strokeWidth={1.75}/>
+  },
+  {
+    href: "/services",
+    label: "Services Marketplace",
+    icon: <Briefcase size={18} strokeWidth={1.75}/>
+  },
+  {
+    href: "/messages",
+    label: "Messages",
+    icon: <MessageSquare size={18} strokeWidth={1.75}/>
+  },
+  {
+    href: "/notifications",
+    label: "Notifications",
+    icon: <Bell size={18} strokeWidth={1.75}/>
+  },
+  {
+    href: "/orders",
+    label: "Orders",
+    icon: <ClipboardList size={18} strokeWidth={1.75}/>
+  },
+  {
+    href: "/opportunities",
+    label: "Opportunity Feed",
+    icon: <TrendingUp size={18} strokeWidth={1.75}/>
+  },
+  {
+    href: "/mentor",
+    label: "AI Mentor",
+    icon: <Sparkles size={18} strokeWidth={1.75}/>
+  },
+];
+
+const sellerMenu = [
+  {
+    href: "/dashboard",
+    label: "Seller Dashboard",
+    icon: <Target size={18} strokeWidth={1.75}/>
+  },
+  {
+    href: "/profile",
+    label: "Business Profile",
+    icon: <User size={18} strokeWidth={1.75}/>
+  },
+  {
+    href: "/services",
+    label: "My Services",
+    icon: <Briefcase size={18} strokeWidth={1.75}/>
+  },
+  {
+    href: "/orders",
+    label: "Client Orders",
+    icon: <ClipboardList size={18} strokeWidth={1.75}/>
+  },
+  {
+    href: "/messages",
+    label: "Client Messages",
+    icon: <MessageSquare size={18} strokeWidth={1.75}/>
+  },
+  {
+    href: "/notifications",
+    label: "Notifications",
+    icon: <Bell size={18} strokeWidth={1.75}/>
+  },
+  {
+    href: "/analytics",
+    label: "Business Analytics",
+    icon: <TrendingUp size={18} strokeWidth={1.75}/>
+  },
+  {
+    href: "/mentor",
+    label: "Business AI",
+    icon: <Sparkles size={18} strokeWidth={1.75}/>
+  },
+];
 
   return (
     <div className="fixed left-0 top-0 h-screen w-[320px] bg-[#172420] border-r border-[#2A3A34] px-8 py-10 flex flex-col z-50 shadow-2xl">
@@ -59,64 +174,45 @@ export default function DashboardSidebar({
 
 </div>
 
+<div className="mb-8">
+
+  <p className="text-[11px] uppercase tracking-[0.25em] text-zinc-500 mb-4">
+    Workspace
+  </p>
+
+  <div className="grid grid-cols-2 rounded-xl overflow-hidden border border-[#2A3A34]">
+
+    <button
+  onClick={() => switchWorkspace("buyer")}
+  disabled={workspace === "buyer"}
+      className={`py-3 transition ${
+        workspace === "buyer"
+          ? "bg-[#C7AD74] text-black font-semibold"
+          : "bg-[#111111] text-zinc-400 hover:bg-[#1d1d1d]"
+      }`}
+    >
+      Buyer
+    </button>
+
+    <button
+  onClick={() => switchWorkspace("seller")}
+  disabled={workspace === "seller"}
+      className={`py-3 transition ${
+        workspace === "seller"
+          ? "bg-[#C7AD74] text-black font-semibold"
+          : "bg-[#111111] text-zinc-400 hover:bg-[#1d1d1d]"
+      }`}
+    >
+      Seller
+    </button>
+
+  </div>
+
+</div>
+
       <nav className="space-y-3 flex-1 overflow-y-auto">
 
-        {[
-          {
-            href: "/dashboard",
-            label: "Life Dashboard",
-            icon: <Target size={18} strokeWidth={1.75}/>
-          },
-
-          {
-            href: "/profile",
-            label: "My Profile",
-            icon: <User size={18} strokeWidth={1.75}/>
-          },
-
-          {
-            href: "/goals",
-            label: "Goals & Progress",
-            icon: <Award size={18} strokeWidth={1.75}/>
-          },
-
-          {
-            href: "/services",
-            label: "Services Marketplace",
-            icon: <Briefcase size={18} strokeWidth={1.75}/>
-          },
-
-          {
-            href: "/messages",
-            label: "Messages",
-            icon: <MessageSquare size={18} strokeWidth={1.75}/>
-          },
-
-          {
-            href: "/notifications",
-            label: "Notifications",
-            icon: <Bell size={18} strokeWidth={1.75}/>
-          },
-
-          {
-            href: "/orders",
-            label: "Orders",
-          icon: <ClipboardList size={18} strokeWidth={1.75}/>
-          },
-
-          {
-            href: "/opportunities",
-            label: "Opportunity Feed",
-            icon: <TrendingUp size={18} strokeWidth={1.75}/>
-          },
-
-          {
-            href: "/mentor",
-            label: "AI Mentor",
-            icon: <Sparkles size={18} strokeWidth={1.75}/>
-          },
-
-        ].map((item)=>{
+        {(workspace === "seller" ? sellerMenu : buyerMenu).map((item)=>{
 
           const active = pathname === item.href;
 
@@ -221,7 +317,7 @@ ${
 
         >
 
-          <LogOut size={20}/>
+          <LogOut size={18} strokeWidth={1.75}/>
 
           Sign Out
 

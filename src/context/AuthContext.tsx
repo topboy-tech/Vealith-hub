@@ -1,64 +1,181 @@
-// src/context/AuthContext.tsx
 'use client';
 
-import { createContext, useContext, useEffect, useState, ReactNode } from 'react';
-import { onAuthStateChanged, User } from 'firebase/auth';
-import { auth } from '@/lib/firebase';
-import { doc, getDoc } from "firebase/firestore";
-import { db } from "@/lib/firebase";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+  ReactNode,
+} from "react";
+
+import {
+  onAuthStateChanged,
+  User,
+} from "firebase/auth";
+
+import {
+  doc,
+  getDoc,
+} from "firebase/firestore";
+
+import { auth, db } from "@/lib/firebase";
+
+export type UserRole =
+  | "buyer"
+  | "seller"
+  | "admin";
 
 type AuthContextType = {
   user: User | null;
   loading: boolean;
-  role: string | null;
+
+  role: UserRole;
+
+  isBuyer: boolean;
+  isSeller: boolean;
+  isAdmin: boolean;
+
+  refreshRole: () => Promise<void>;
 };
 
-const AuthContext = createContext<AuthContextType>({
+const AuthContext =
+createContext<AuthContextType>({
   user: null,
   loading: true,
-  role: null,
+
+  role: "buyer",
+
+  isBuyer: true,
+  isSeller: false,
+  isAdmin: false,
+
+  refreshRole: async () => {},
 });
 
-export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<User | null>(null);
-  const [loading, setLoading] = useState(true);
-const [role, setRole] = useState<string | null>(null);
+export function AuthProvider({
+  children,
+}: {
+  children: ReactNode;
+}) {
+
+  const [user, setUser] =
+    useState<User | null>(null);
+
+  const [loading, setLoading] =
+    useState(true);
+
+  const [role, setRole] =
+    useState<UserRole>("buyer");
+
+  const loadRole = async (
+    currentUser: User | null
+  ) => {
+
+    if (!currentUser) {
+
+      setRole("buyer");
+      return;
+
+    }
+
+    try {
+
+      const ref = doc(
+        db,
+        "users",
+        currentUser.uid
+      );
+
+      const snap = await getDoc(ref);
+
+      if (!snap.exists()) {
+
+        setRole("buyer");
+        return;
+
+      }
+
+      const data = snap.data();
+
+      const dbRole =
+        data.role as UserRole | undefined;
+
+      if (
+        dbRole === "seller" ||
+        dbRole === "admin"
+      ) {
+
+        setRole(dbRole);
+
+      } else {
+
+        setRole("buyer");
+
+      }
+
+    } catch {
+
+      setRole("buyer");
+
+    }
+
+  };
 
   useEffect(() => {
-   const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
-  setUser(currentUser);
 
-  if (currentUser) {
-    const userSnap = await getDoc(
-      doc(db, "users", currentUser.uid)
-    );
+    const unsubscribe =
+      onAuthStateChanged(
+        auth,
+        async (currentUser) => {
 
-    if (userSnap.exists()) {
-      setRole(userSnap.data().role || "user");
-    } else {
-      setRole("user");
-    }
-  } else {
-    setRole(null);
-  }
+          setUser(currentUser);
 
-  setLoading(false);
-});
+          await loadRole(currentUser);
 
-    return () => unsubscribe();
+          setLoading(false);
+
+        }
+      );
+
+    return unsubscribe;
+
   }, []);
 
+  const refreshRole = async () => {
+    await loadRole(auth.currentUser);
+  };
+
   return (
+
     <AuthContext.Provider
-  value={{
-    user,
-    loading,
-    role,
-  }}
->
+      value={{
+
+        user,
+        loading,
+
+        role,
+
+        isBuyer:
+          role === "buyer",
+
+        isSeller:
+          role === "seller",
+
+        isAdmin:
+          role === "admin",
+
+        refreshRole,
+
+      }}
+    >
+
       {children}
+
     </AuthContext.Provider>
+
   );
+
 }
 
-export const useAuth = () => useContext(AuthContext);
+export const useAuth =
+  () => useContext(AuthContext);

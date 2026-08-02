@@ -38,7 +38,9 @@ export default function LoginPage() {
       } else {
         // Sign Up
         
-        const credential =
+        const now = new Date();
+
+const credential =
   await createUserWithEmailAndPassword(
     auth,
     email,
@@ -74,11 +76,19 @@ await setDoc(
 
     certifications: "",
 
-    role: "user",
+    role: "buyer",
+
+workspace: "buyer",
+
+verificationStatus: "unverified",
+
+trustScore: 0,
+
+sellerApplicationStatus: "none",
 
     status: "active",
 
-    createdAt: new Date(),
+    createdAt: now,
   }
 );
 

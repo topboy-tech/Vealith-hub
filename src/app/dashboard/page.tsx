@@ -32,12 +32,13 @@ import {
   // Add this if not already there
 
 export default function Dashboard() {
-  const { user, loading } = useAuth();
+  const { user, loading, role } = useAuth();
   const pathname = usePathname();
   const router = useRouter();
   const [activeTab, setActiveTab] = useState('dashboard');
 
   const [profile, setProfile] = useState<any>(null);
+  const workspace = profile?.workspace ?? "buyer";
 
   const [goalStats, setGoalStats] = useState({
   total: 0,

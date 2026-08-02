@@ -7,18 +7,7 @@ import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { sendNotification } from "@/lib/sendNotification";
 import DashboardSidebar from "@/components/DashboardSidebar";
-import {
-  LogOut,
-  Target,
-  TrendingUp,
-  Award,
-  MessageSquare,
-  Sparkles,
-  Briefcase,
-  User,
-  Plus,
-  CheckCircle
-} from 'lucide-react';
+import { CheckCircle } from "lucide-react";
 import Link from 'next/link';
 import { db } from '@/lib/firebase';
 import { collection, addDoc, getDocs, updateDoc, deleteDoc, doc, query, where } from 'firebase/firestore';
@@ -271,27 +260,25 @@ shadow-2xl
           )}
           </AnimatePresence>  
           <div className="grid md:grid-cols-2 gap-8">
-            {goals.length === 0 && <p className="col-span-2 text-center py-20 text-zinc-500"><div className="col-span-2 py-28 text-center">
+          {goals.length === 0 && (
 
-<div className="text-7xl mb-8">
+  <div className="col-span-2 py-28 text-center">
 
-🎯
+    <div className="text-7xl mb-8">
+      🎯
+    </div>
 
-</div>
+    <h2 className="text-3xl font-bold">
+      No Goals Yet
+    </h2>
 
-<h2 className="text-3xl font-bold">
+    <p className="text-zinc-500 mt-4">
+      Create your first milestone and begin tracking your journey.
+    </p>
 
-No Goals Yet
+  </div>
 
-</h2>
-
-<p className="text-zinc-500 mt-4">
-
-Create your first milestone and begin tracking your journey.
-
-</p>
-
-</div></p>}
+)}
 
             {goals.map((goal, i) => {
               const progress = goal.target > 0 ? Math.min(Math.round((goal.current / goal.target) * 100), 100) : 0;
